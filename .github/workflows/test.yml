@@ -21,25 +21,20 @@ jobs:
       - name: Setup repository
         uses: $/.github/workflows/actions/setup-repository
 
-      - name: Build testing app
+      - name: Build frontend
         run: pnpm build
         env:
           OCULAR_GENESIS_HOST: /api
           OCULAR_HYBRID_MODE: true
 
+      - name: Build backend
+        run: go -C genesis build -v
+
       - name: Prepare .env
         run: cp genesis/.env.example genesis/.env
 
       - name: Start backend
-        id: backend
-        background: true
-        run: pnpm dev:backend
-
-      - name: Wait for backend to be healthy
-        uses: $/.github/workflows/actions/wait-for-health-check
-        with:
-          host: localhost:3003
-          endpoint: health
+        run: ./genesis/genesis
 
       - name: Install playwright browsers
         run: pnpm exec playwright install --with-deps firefox
