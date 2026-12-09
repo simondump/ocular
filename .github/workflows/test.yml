@@ -28,14 +28,14 @@ jobs:
           OCULAR_HYBRID_MODE: true
 
       - name: Build backend
-        run: go -C genesis build -v
+        run: go -C genesis build
 
       - name: Prepare .env
         run: cp genesis/.env.example genesis/.env
 
       - name: Start backend
         id: backend
-        run: ./genesis/genesis
+        run: ./genesis/genesis start
 
       - name: Install playwright browsers
         run: pnpm exec playwright install --with-deps firefox
