@@ -22,7 +22,7 @@ jobs:
         uses: $/.github/workflows/actions/setup-repository
 
       - name: Build testing app
-        run: pnpx vite build
+        run: pnpm build
         env:
           OCULAR_GENESIS_HOST: /api
           OCULAR_HYBRID_MODE: true

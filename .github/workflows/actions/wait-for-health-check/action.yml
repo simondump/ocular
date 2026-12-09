@@ -20,7 +20,18 @@ runs:
       shell: bash
       run: |
         counter=0
-        while [ "$(curl -s -o /dev/null -w '%{http_code}' http://${{ inputs.host }}/${{ inputs.endpoint }})" -ne ${{ inputs.expected_code }} ]; do
+        while true; do
+          if response=$(curl -sS -w '\n%{http_code}' http://${{ inputs.host }}/${{ inputs.endpoint }}); then
+            http_code="${response##*$'\n'}"
+            body="${response%$'\n'*}"
+          else
+            http_code="000"
+            body=""
+          fi
+          echo "Healthcheck response (HTTP ${http_code}): ${body}"
+          if [ "$http_code" -eq ${{ inputs.expected_code }} ]; then
+            break
+          fi
           counter=$((counter+1))
           if [ $counter -ge ${{ inputs.timeout }} ]; then
             echo "Service failed to start within ${{ inputs.timeout }} seconds."
