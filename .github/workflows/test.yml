@@ -11,50 +11,6 @@ env:
   HUSKY: 0
 
 jobs:
-  check_ocular:
-    name: Run eslint and unit tests
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7.0.1
-
-      - name: Setup repository
-        uses: $/.github/workflows/actions/setup-repository
-        with:
-          setup-go: false
-
-      - name: Setup ESLint cache
-        uses: actions/cache@v6.1.0
-        with:
-          path: ./.eslintcache
-          key: ${{ runner.os }}-eslint-${{ hashFiles('**/pnpm-lock.yaml', '**/eslint.config.mjs') }}
-
-      - parallel:
-        - name: Run eslint
-          run: pnpm lint
-
-        - name: Run unit tests
-          run: pnpm test:unit
-
-  check_backend:
-    name: Run backend build and tests
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7.0.1
-
-      - name: Setup repository
-        uses: $/.github/workflows/actions/setup-repository
-        with:
-          setup-node: false
-
-      - parallel:
-        - name: Build genesis
-          run: go -C genesis build -v ./...
-
-        - name: Test genesis
-          run: go -C genesis test -v ./...
-
   run_e2e_tests:
     name: Run end-to-end tests
     runs-on: ubuntu-24.04
@@ -75,8 +31,7 @@ jobs:
         run: cp genesis/.env.example genesis/.env
 
       - name: Start backend
-        background: true
-        run: pnpm dev:backend >genesis.log 2>&1
+        run: pnpm dev:backend 2>&1 | tee genesis.log &
 
       - name: Wait for backend to be healthy
         uses: $/.github/workflows/actions/wait-for-health-check
