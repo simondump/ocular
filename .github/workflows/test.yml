@@ -31,7 +31,9 @@ jobs:
         run: cp genesis/.env.example genesis/.env
 
       - name: Start backend
-        run: go -C genesis run . start 2>&1 | tee genesis.log &
+        id: backend
+        background: true
+        run: pnpm dev:backend 2>&1 | tee genesis.log &
 
       - name: Wait for backend to be healthy
         uses: $/.github/workflows/actions/wait-for-health-check
@@ -44,6 +46,9 @@ jobs:
 
       - name: Run e2e tests
         run: pnpm test:e2e
+
+      - name: Stop backend
+        cancel: backend
 
       - name: Upload test results
         uses: actions/upload-artifact@v7.0.2
