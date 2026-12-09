@@ -75,7 +75,8 @@ jobs:
         run: cp genesis/.env.example genesis/.env
 
       - name: Start backend
-        run: pnpm dev:backend >genesis.log 2>&1 &
+        background: true
+        run: pnpm dev:backend >genesis.log 2>&1
 
       - name: Wait for backend to be healthy
         uses: $/.github/workflows/actions/wait-for-health-check
