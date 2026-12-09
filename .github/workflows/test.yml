@@ -21,20 +21,22 @@ jobs:
       - name: Setup repository
         uses: $/.github/workflows/actions/setup-repository
 
-      - name: Build frontend
-        run: pnpm build
-        env:
-          OCULAR_GENESIS_HOST: /api
-          OCULAR_HYBRID_MODE: true
+      - parallel:
+        - name: Build frontend
+          run: pnpm build
+          env:
+            OCULAR_GENESIS_HOST: /api
+            OCULAR_HYBRID_MODE: true
 
-      - name: Build backend
-        run: go -C genesis build
+        - name: Build backend
+          run: go -C genesis build
 
-      - name: Prepare .env
-        run: cp genesis/.env.example genesis/.env
+        - name: Prepare .env
+          run: cp genesis/.env.example genesis/.env
 
       - name: Start backend
         id: backend
+        background: true
         run: ./genesis/genesis start
 
       - name: Install playwright browsers
