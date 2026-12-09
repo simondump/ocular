@@ -38,7 +38,7 @@ jobs:
       - name: Wait for backend to be healthy
         uses: $/.github/workflows/actions/wait-for-health-check
         with:
-          host: localhost:8080
+          host: localhost:3003
           endpoint: health
 
       - name: Install playwright browsers
